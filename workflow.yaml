@@ -1,0 +1,40 @@
+# ===============================
+# Example YAML workflow definition
+# ===============================
+
+# --- Available agents ---
+agents:
+  - id: agent_1
+    capabilities: ["ocr", "extract"]
+    health: 0.95 # Agent reliability (0–1)
+    load: 0.20 # Current CPU/load indicator
+  - id: agent_2
+    capabilities: ["validate", "estimate", "approve"]
+    health: 0.90
+    load: 0.10
+
+# --- Workflow DAG definition ---
+workflow:
+  steps:
+    - id: ocr
+      # explicitly assigned
+      assigned_agent: agent_1
+
+    - id: extract
+      after: [ocr]
+      # this one could also be assigned automatically based on capability
+
+    - id: validate
+      after: [extract]
+
+    - id: estimate
+      after: [validate]
+
+    - id: approve
+      after: [validate]
+
+# --- Runtime context ---
+# Flags or parameters passed to every task (available in kwargs)
+context:
+  force_fail: false # Set to true to simulate a failure in 'extract'
+  debug: true
